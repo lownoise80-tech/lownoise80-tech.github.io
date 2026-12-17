@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<pattern id="wood" width="26" height="64" patternUnits="userSpaceOnUse">
+<rect width="7" height="64" fill="#4a3424"/>
+<rect x="7" width="5" height="64" fill="#3f2c1f"/>
+<rect x="12" width="9" height="64" fill="#553c29"/>
+<rect x="21" width="5" height="64" fill="#45301f"/>
+</pattern>
+<radialGradient id="brass" cx="35%" cy="30%" r="75%">
+<stop offset="0" stop-color="#f4e9c8"/>
+<stop offset=".55" stop-color="#e2d09f"/>
+<stop offset=".8" stop-color="#cdb57c"/>
+<stop offset="1" stop-color="#8f7a49"/>
+</radialGradient>
+</defs>
+<rect width="64" height="64" fill="url(#wood)"/>
+<circle cx="32" cy="33" r="24" fill="#000" opacity=".3"/>
+<circle cx="32" cy="32" r="24" fill="url(#brass)" stroke="#5f4c2a" stroke-width="1.5"/>
+<g stroke="#46371c" stroke-width=".9" opacity=".55" stroke-linecap="round">
+<path d="M32 8.5v3M48.8 15.2l-2.1 2.1M55.5 32h-3M48.8 48.8l-2.1-2.1M32 55.5v-3M15.2 48.8l2.1-2.1M8.5 32h3M15.2 15.2l2.1 2.1"/>
+</g>
+<g fill="#17130f">
+<path d="M18 32 10 25.5 12 32 10 38.5Z"/>
+<path d="M18 32C22 24.5 36 24 43 31 37 39 23 39.5 18 32Z"/>
+<path d="M27 26l4-6.5 4 5.5Z"/>
+<path d="M28 34l-2.5 4.5 7-2.5Z"/>
+</g>
+<circle cx="37.5" cy="30" r="1.2" fill="#f4e9c8"/>
+</svg>

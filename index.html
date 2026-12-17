@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e1a17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Рыболов">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Справочник рыболова-любителя</title>
+<style>
+:root{--m1:#eef0f2;--m2:#bfc5cc;--m3:#8a929b;--ink:#161616;--red:#b3261e;--gold:#ffd27a}
+body.brass{--m1:#f1e4bb;--m2:#cdb57c;--m3:#97804c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"PT Sans Narrow","Arial Narrow","Roboto Condensed",sans-serif;color:#f3efe6;
+ background:repeating-linear-gradient(90deg,#4a3424 0 7px,#3f2c1f 7px 12px,#553c29 12px 21px,#45301f 21px 26px);}
+main{padding:10px 12px 110px;max-width:520px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1e1a17;border-top:1px solid #000;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;background:none;border:0;color:#9a948c;padding:9px 2px 11px;font:inherit;font-size:13px}
+nav button b{display:block;font-size:20px}
+nav button.on{color:var(--gold)}
+.view{display:none}.view.on{display:block}
+h2{margin:6px 0 10px;font-size:22px;letter-spacing:1px;color:var(--gold)}
+.btn{background:linear-gradient(var(--m1),var(--m3));color:#111;border:1px solid #0006;border-radius:8px;padding:9px 14px;font:inherit;font-weight:700;font-size:15px}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}
+
+/* ===== ДИСК ===== */
+.stage{position:relative;width:min(94vw,430px);aspect-ratio:1/1.08;margin:4px auto 0;perspective:1400px;touch-action:none;user-select:none}
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,.2,.2,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.wheel{position:absolute;left:0;top:7.4%;width:100%;aspect-ratio:1;border-radius:50%}
+.wheel .core{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--m1),var(--m3));box-shadow:0 6px 18px #000a}
+.tooth{position:absolute;left:45.5%;top:0;width:9%;height:50%;transform-origin:50% 100%}
+.tooth::before{content:"";position:absolute;left:0;right:0;top:0;height:9%;background:linear-gradient(90deg,var(--m3),var(--m1),var(--m3));border-radius:2px 2px 0 0;box-shadow:0 2px 4px #0008}
+.ear{position:absolute;top:0;left:37%;width:26%;height:18%;border-radius:50% 50% 8% 8%/70% 70% 8% 8%;background:linear-gradient(135deg,var(--m1),var(--m2) 60%,var(--m3));box-shadow:0 2px 6px #0007}
+.ear::after{content:"";position:absolute;left:50%;top:22%;width:12%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#777,#333)}
+.ear.red::after{background:radial-gradient(#e44,#700)}
+.plate{position:absolute;left:4.5%;top:11.6%;width:91%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+ background:repeating-linear-gradient(115deg,#fff1 0 2px,#0000 2px 5px),radial-gradient(circle at 30% 25%,var(--m1),var(--m2) 65%,var(--m3));box-shadow:inset 0 0 0 2px #fff6,inset 0 -3px 8px #0005}
+.content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:3%;z-index:2}
+.lbl{font-weight:700;color:var(--ink);font-size:clamp(12px,4vw,19px);letter-spacing:.5px;line-height:1.15;text-transform:uppercase}
+.lbl.s{font-size:clamp(9px,2.9vw,13px);text-transform:none;font-style:italic}
+.win{position:relative;overflow:hidden;width:42%;min-height:clamp(20px,6vw,27px);margin:1px 0 3px;color:#111;cursor:pointer;
+ background:linear-gradient(#fff,#d9d9d9);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);box-shadow:inset 0 3px 4px #0009;
+ font-size:clamp(8px,2.4vw,11px);font-weight:700;text-align:center;line-height:1.05;display:flex;align-items:center;justify-content:center;padding:2px 8px}
+.win.w2{width:38%}.win.w3{width:30%}
+.win span{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.win.big{font-size:clamp(11px,3.4vw,15px);letter-spacing:1px}
+.win.roll span{animation:roll .28s ease-out}
+@keyframes roll{from{transform:translateY(-110%);opacity:.2}}
+
+.back .content{padding-top:1%}
+.back .lbl.s{font-size:clamp(9px,2.6vw,12px)}
+.back .win{min-height:clamp(18px,5.4vw,24px);margin:0 0 2px}
+.back .win.w3{width:28%}
+.back .win[data-f="signal"]{width:52%}
+
+.rivet{position:absolute;left:50%;top:57%;width:3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#999 60%,#555);box-shadow:0 1px 2px #000;z-index:3}
+.back .rivet{top:48%;background:radial-gradient(circle at 35% 35%,#f88,#a00 60%,#500)}
+.engr{position:absolute;left:10%;bottom:11%;width:80%;height:auto}
+.engr .cut{fill:none;stroke:var(--m1);stroke-width:.45;stroke-linecap:round;opacity:.55}
+.title{position:absolute;bottom:5%;left:4%;right:4%;text-align:center;color:var(--ink);font-weight:700;line-height:1.05;z-index:2}
+.title .t1{font-size:clamp(11px,3.6vw,18px);letter-spacing:.5px}
+.title .t2{font-size:clamp(8px,2.4vw,12px);letter-spacing:1px}
+.side{position:absolute;top:7%;display:flex;flex-direction:column;font-weight:700;color:var(--ink);font-size:clamp(12px,3.8vw,17px);line-height:1.35;z-index:2}
+.side.l{left:24%}.side.r{right:24%}
+.months{position:relative;width:100%;display:flex;justify-content:center;align-items:center}
+.legend{position:absolute;font-size:clamp(6px,1.9vw,9px);color:var(--ink);font-weight:700;line-height:1.3;
+ display:grid;grid-template-columns:auto auto;gap:0 6px;white-space:nowrap}
+.legend.l{right:68%}.legend.r{left:67%}
+.win em{color:var(--red);font-style:normal}
+
+/* КАРТИНКИ РЫБ И РЫБАКОВ */
+.fish{position:absolute;z-index:1;opacity:.95;pointer-events:none}
+.angler{position:absolute;z-index:1;opacity:.95;pointer-events:none}
+
+/* Лицевая сторона: рыбаки внизу, рыбы по бокам */
+.front .angler-l{left:5%;bottom:10%;width:35%}
+.front .angler-r{right:5%;bottom:10%;width:35%}
+.front .fish-l{left:2%;top:40%;width:30%}
+.front .fish-r{right:2%;top:35%;width:30%}
+
+/* Обратная сторона: карась и окунь по бокам */
+.back .fish-l{left:0%;top:40%;width:28%}
+.back .fish-r{right:2%;top:38%;width:26%}
+
+.note{text-align:center;font-size:11px;opacity:.6;margin-top:6px}
+.hint{text-align:center;font-size:13px;opacity:.8}
+
+/* ===== СПИСКИ / КАРТОЧКИ ===== */
+.item{background:#f4efe3;color:#222;border-radius:10px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 6px #0006}
+.item h3{margin:0 0 4px;font-size:19px}
+.item p{margin:3px 0;font-size:14px}
+.item img{width:100%;border-radius:8px;margin:4px 0}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#2e5d3a;color:#fff;margin-left:6px;vertical-align:middle}
+.tag.h{background:#8a2a1a}
+.warn{background:#fde3df;border-left:4px solid var(--red);padding:5px 8px;border-radius:4px;font-size:13px;color:#7a1a10;margin-top:5px}
+input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid #0005;font:inherit;font-size:15px;background:#fbf8f1;margin:3px 0 7px}
+table{width:100%;border-collapse:collapse;background:#f4efe3;color:#222;border-radius:10px;overflow:hidden}
+td,th{padding:7px;border-bottom:1px solid #0002;text-align:center;font-size:15px}
+th{background:#2b2622;color:var(--gold)}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:10}
+#modal.on{display:flex}
+#modal .sheet{background:#f6f0e0;color:#1d1d1d;width:100%;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 30px;
+ background-image:repeating-linear-gradient(#0000 0 23px,#0001 23px 24px)}
+#modal .sheet p{margin:6px 0;font-size:15px}
+.mrow{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.mrow span{width:30px;text-align:center;border-radius:5px;padding:2px 0;font-size:12px;background:#ddd}
+.mrow .b{background:#2e7d32;color:#fff}.mrow .s{background:#c62828;color:#fff}.mrow .c{outline:2px solid #000}
+</style>
+</head>
+<body>
+<main>
+ <section id="v-disk" class="view on">
+  <div class="stage" id="stage">
+   <div class="card" id="card">
+    <!-- ЛИЦЕВАЯ -->
+    <div class="face front">
+     <div class="wheel"><div class="core"></div></div>
+     <div class="ear"></div>
+     <div class="plate">
+      <!-- Рыбаки и рыбы на лицевой стороне -->
+      <img class="angler angler-l" src="angler-left.png" alt="">
+      <img class="angler angler-r" src="angler-right.png" alt="">
+      <img class="fish fish-l" src="pike.png" alt="">
+      <img class="fish fish-r" src="zander.png" alt="">
+      <div class="content">
+       <div class="lbl">Рыба</div><div class="win big" data-f="name"><span></span></div>
+       <div class="lbl">Где ловить</div><div class="win" data-f="where"><span></span></div>
+       <div class="lbl">Орудие лова</div><div class="win w2" data-f="gear"><span></span></div>
+       <div class="lbl">№ крючков</div><div class="win w3" data-f="hooks"><span></span></div>
+       <div class="lbl">Леска</div><div class="win w3" data-f="line"><span></span></div>
+      </div>
+      <div class="title"><div class="t1">КРАТКИЙ СПРАВОЧНИК</div><div class="t2">РЫБОЛОВА ~ ЛЮБИТЕЛЯ</div></div>
+      <div class="rivet"></div>
+     </div>
+    </div>
+    <!-- ОБРАТНАЯ -->
+    <div class="face back">
+     <div class="wheel"><div class="core"></div></div>
+     <div class="ear red"></div>
+     <div class="plate">
+      <!-- Карась и окунь по бокам -->
+      <img class="fish fish-l" src="bream.png" alt="">
+      <img class="fish fish-r" src="perch.png" alt="">
+      <div class="side l"><span>Н</span><span>А</span><span>С</span><span>А</span><span>Д</span><span>К</span><span>И</span></div>
+      <div class="side r"><span>Н</span><span>А</span><span>С</span><span>А</span><span>Д</span><span>К</span><span>И</span></div>
+      <div class="content">
+       <div class="lbl s">Весной</div><div class="win w2" data-f="sp"><span></span></div>
+       <div class="lbl s">Летом</div><div class="win w2" data-f="su"><span></span></div>
+       <div class="lbl s">Осенью</div><div class="win w2" data-f="au"><span></span></div>
+       <div class="lbl s">Зимой</div><div class="win w2" data-f="wi"><span></span></div>
+       <div style="height:5%"></div>
+       <div class="lbl s">Время нереста</div><div class="win w3" data-f="spawn"><span></span></div>
+       <div class="lbl s">Месяцы лучшего клёва</div>
+       <div class="months">
+        <div class="legend l"><span>1 — январь</span><span>4 — апрель</span><span>2 — февраль</span><span>5 — май</span><span>3 — март</span><span>6 — июнь</span></div>
+        <div class="win w3" data-f="best"><span></span></div>
+        <div class="legend r"><span>7 — июль</span><span>10 — октябрь</span><span>8 — август</span><span>11 — ноябрь</span><span>9 — сентябрь</span><span>12 — декабрь</span></div>
+       </div>
+       <div class="lbl s">Начало интенсивного клёва</div><div class="win" data-f="signal"><span></span></div>
+       <div class="lbl s">Приманки и прикормки</div><div class="win" data-f="gb"><span></span></div>
+       <div class="lbl s">Лучшее время ловли</div><div class="win" data-f="time"><span></span></div>
+      </div>
+      <div class="rivet"></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="row">
+   <button class="btn" id="prev">◀</button>
+   <button class="btn" id="flip">⟲ Перевернуть</button>
+   <button class="btn" id="next">▶</button>
+  </div>
+  <div class="hint">Крутите диск пальцем по кругу · тап по окошку — подробно</div>
+  <div class="row" id="setRow">
+   <button class="btn" id="theme">Латунь</button>
+   <button class="btn" id="snd">🔊 Звук</button>
+  </div>
+  <div class="note">По мотивам справочника рыболова-любителя, СССР. Сроки — усреднённые, поправьте под свой регион в карточке рыбы.</div>
+ </section>
+
+ <!-- СЕГОДНЯ -->
+ <section id="v-today" class="view">
+  <h2 id="todayH"></h2>
+  <div style="text-align:center; font-size:18px; margin:10px 0; color:#ffd27a;">
+  Атмосферное давление: <span id="pressure">—</span> мм рт. ст.
+  <button id="refresh-pressure" class="btn" style="padding:4px 8px; font-size:12px; margin-left:8px;">🔄</button>
+  </div>
+  <div class="warn" style="margin-bottom:8px">Сроки клёва и нереста в справочнике — усреднённые (средняя полоса). Проверьте правила рыболовства вашего региона.</div>
+  <div id="todayL"></div>
+ </section>
+
+ <!-- СПИСОК -->
+ <section id="v-list" class="view">
+  <h2>Все рыбы</h2>
+  <input id="q" placeholder="Поиск: рыба, насадка, снасть…">
+  <select id="ft"><option value="">Все</option><option>мирная</option><option>хищная</option></select>
+  <div id="listL"></div>
+ </section>
+
+ <!-- КРЮЧКИ -->
+ <section id="v-hooks" class="view">
+  <h2>Таблица крючков</h2>
+  <p style="font-size:14px">В СССР номер крючка означал расстояние между цевьём и жалом в мм. Соответствие международным номерам примерное, у разных производителей оно отличается.</p>
+  <table>
+   <thead><tr><th>№ СССР (мм)</th><th>Межд. №</th><th>Для какой рыбы</th></tr></thead>
+   <tbody id="hookT"></tbody>
+  </table>
+ </section>
+
+ <!-- ДНЕВНИК -->
+ <section id="v-diary" class="view">
+  <h2>Дневник улова</h2>
+  <div class="item">
+   <input type="date" id="dDate">
+   <select id="dFish"></select>
+   <input id="dPlace" placeholder="Место (водоём)">
+   <input id="dBait" placeholder="Насадка">
+   <input id="dW" type="number" step="0.01" placeholder="Вес, кг">
+   <textarea id="dNote" rows="2" placeholder="Заметки (погода, клёв…)"></textarea>
+   <input type="file" id="dPhoto" accept="image/*">
+   <div class="row"><button class="btn" id="dAdd">Записать</button><button class="btn" id="dExp">Экспорт JSON</button></div>
+  </div>
+  <div id="diaryL"></div>
+ </section>
+</main>
+
+<nav>
+ <button data-v="disk" class="on"><b>◎</b>Диск</button>
+ <button data-v="today"><b>☀</b>Сегодня</button>
+ <button data-v="list"><b>≡</b>Список</button>
+ <button data-v="hooks"><b>⚓</b>Крючки</button>
+ <button data-v="diary"><b>✎</b>Дневник</button>
+</nav>
+
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const F=[
+{n:"Карась",t:"мирная",w:"Пруды, заросшие озёра, илистые заливы",g:"Поплавочная удочка",h:"4–7",l:"0,2–0,3",b:["Червь, мотыль","Червь, тесто, каша","Червь, мотыль","Мотыль"],sp:[5,6],be:[5,6,7,8],si:"Зацветает шиповник, вода прогрелась до +15°",gb:"Каша, жмых, хлеб, рубленый червь",tm:"Утром и вечером, в тёплую тихую погоду"},
+{n:"Карп (сазан)",t:"мирная",w:"Пруды, водохранилища, ямы у коряжника",g:"Донная и поплавочная удочка",h:"7–10",l:"0,3–0,5",b:["Червь","Кукуруза, горох, картофель, тесто","Червь, горох","Мотыль (редко)"],sp:[5,6],be:[6,7,8,9],si:"Цветёт калина",gb:"Распаренный горох, кукуруза, жмых",tm:"На зорях и ночью"},
+{n:"Лещ",t:"мирная",w:"Глубокие ямы, бровки, русла с глинистым дном",g:"Донка, поплавочная удочка",h:"5–8",l:"0,25–0,35",b:["Червь, мотыль","Червь, опарыш, каша, горох","Червь, мотыль","Мотыль"],sp:[5,6],be:[5,6,8,9],si:"После нереста, отцветает черёмуха",gb:"Каша, жмых, мотыль в глине",tm:"Ночью, ранним утром"},
+{n:"Плотва",t:"мирная",w:"Повсеместно, у травы, на течении",g:"Поплавочная удочка, мормышка",h:"3–5",l:"0,12–0,2",b:["Мотыль, червь","Опарыш, тесто, ручейник","Мотыль, червь","Мотыль, мормышка"],sp:[4,5],be:[3,4,5,9,10],si:"Распускаются листья берёзы",gb:"Хлеб, каша, мотыль",tm:"Утром и днём"},
+{n:"Окунь",t:"хищная",w:"Травяные окна, коряжник, свалы",g:"Удочка с живцом, спиннинг",h:"5–8",l:"0,2–0,3",b:["Червь, мотыль, вращающаяся блесна","Малёк, червь, блесна","Малёк, блесна","Мотыль, мормышка, блесна"],sp:[4],be:[1,3,5,6,9,10,12],si:"Распускается черёмуха",gb:"Мотыль, рубленый червь",tm:"Днём, утром"},
+{n:"Щука",t:"хищная",w:"Заросли, коряжник, заливы",g:"Жерлица, кружки, спиннинг",h:"Двойник/тройник 8–12",l:"0,35–0,5 + поводок",b:["Живец, вращающаяся блесна","Живец, колеблющаяся блесна","Живец, колебалка","Живец, блесна"],sp:[3,4],be:[5,9,10,11],si:"Распускаются листья осины; осенью — листопад",gb:"Не требуется",tm:"Утром, вечером, днём в пасмурную погоду"},
+{n:"Судак",t:"хищная",w:"Глубокие места с твёрдым дном, бровки",g:"Спиннинг, донка с живцом",h:"8–10",l:"0,3–0,4",b:["Живец, джиг","Живец (тюлька, уклейка)","Живец, блесна","Блесна, балансир"],sp:[4,5],be:[5,6,9,10],si:"Окончание паводка, вода посветлела",gb:"Не требуется",tm:"Ночью и на зорях"},
+{n:"Линь",t:"мирная",w:"Заиленные, заросшие пруды и озёра",g:"Поплавочная удочка",h:"5–7",l:"0,25–0,3",b:["Червь","Червь, мотыль, ручейник","Червь","—"],sp:[6,7],be:[5,6,8],si:"Цветёт рожь",gb:"Червь, каша",tm:"Утром, ночью"},
+{n:"Язь",t:"мирная",w:"Реки, омуты, под кустами",g:"Поплавочная удочка, нахлыст",h:"6–8",l:"0,2–0,3",b:["Червь, мотыль","Кузнечик, горох, хрущ","Червь","Мотыль"],sp:[4],be:[5,6,7,8,9],si:"Вылет майского жука",gb:"Горох, каша",tm:"Утром и вечером"},
+{n:"Голавль",t:"мирная",w:"Быстрые реки, перекаты, под кустами",g:"Удочка, нахлыст, спиннинг",h:"6–9",l:"0,2–0,3",b:["Червь","Кузнечик, искусственная мушка","Червь, малёк","Мотыль"],sp:[5],be:[6,7,8,9],si:"Вылет мошки и стрекоз",gb:"Хлеб",tm:"Днём, в солнечную погоду"},
+{n:"Жерех",t:"хищная",w:"Реки, течение, ниже плотин",g:"Спиннинг",h:"Тройник 8–10",l:"0,3–0,4",b:["Блесна","Колебалка, девон, живец","Блесна","—"],sp:[4],be:[6,7,8,9],si:"Жерех «бьёт» малька на поверхности",gb:"Не требуется",tm:"Утром и вечером"},
+{n:"Сом",t:"хищная",w:"Глубокие омуты, ямы с корягами",g:"Донка, квок",h:"12–20",l:"0,6–1,0",b:["Выползок","Лягушка, живец, ракушка","Живец","—"],sp:[5,6],be:[6,7,8],si:"Тёплые душные ночи",gb:"Не требуется",tm:"Ночью, перед грозой"},
+{n:"Налим",t:"хищная",w:"Каменистые места, холодные реки",g:"Донка, жерлица",h:"8–10",l:"0,3–0,4",b:["Выползок","—","Ёрш, пучок червей","Живец, ёрш"],sp:[12,1,2],be:[1,2,10,11,12],si:"Первые заморозки, листопад",gb:"Не требуется",tm:"Ночью, в ненастье"},
+{n:"Краснопёрка",t:"мирная",w:"Заросшие озёра и пруды",g:"Поплавочная удочка",h:"3–5",l:"0,15–0,2",b:["Мотыль","Хлеб, опарыш, кузнечик","Червь","Мотыль"],sp:[5,6],be:[6,7,8],si:"Зацвела кувшинка",gb:"Хлеб",tm:"Днём"},
+{n:"Ёрш",t:"мирная",w:"Повсеместно, у дна",g:"Поплавочная удочка, мормышка",h:"3–5",l:"0,12–0,15",b:["Мотыль","Червь","Червь, мотыль","Мотыль"],sp:[4,5],be:[3,10,11,12],si:"Ледостав, первый лёд",gb:"Мотыль",tm:"Весь день, в пасмурную погоду"},
+{n:"Уклейка",t:"мирная",w:"Верхние слои воды, плёсы",g:"Лёгкая поплавочная удочка",h:"2–3",l:"0,1–0,12",b:["Опарыш","Муха, опарыш, тесто","Опарыш","Мотыль"],sp:[5,6],be:[6,7,8],si:"Массовый вылет насекомых",gb:"Хлебная пыль, «муть»",tm:"Днём"}
+];
+const MON=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const SEAS=["Весной","Летом","Осенью","Зимой"];
+const CM=new Date().getMonth()+1;
+const seasonIdx=m=>m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mod=(a,n)=>((a%n)+n)%n;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const safeJSON=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
+const monthsSorted=a=>[...new Set(Array.isArray(a)?a:[])].filter(m=>Number.isInteger(m)&&m>=1&&m<=12).sort((x,y)=>x-y);
+
+F.forEach(f=>{f._be=f.be.slice().sort((a,b)=>a-b);f._sp=f.sp.slice().sort((a,b)=>a-b)});
+let ED=safeJSON(localStorage.getItem("fs_edit"),{})||{};
+let REG=safeJSON(localStorage.getItem("fs_regdata"),null);
+function applyEdits(){F.forEach(f=>{const e=ED[f.n];
+ if(e&&Array.isArray(e.be)&&Array.isArray(e.sp)){f.be=monthsSorted(e.be);f.sp=monthsSorted(e.sp)}})}
+function applyRegionToFish(){
+ F.forEach(f=>{
+  const nb=REG&&REG.best&&Array.isArray(REG.best[f.n])?REG.best[f.n]:f._be;
+  const ns=REG&&REG.spawn&&Array.isArray(REG.spawn[f.n])?REG.spawn[f.n]:f._sp;
+  f.be=monthsSorted(nb);f.sp=monthsSorted(ns);
+ });
+ applyEdits();
+}
+applyRegionToFish();
+
+function edRow(id,arr){let h="";
+ for(let m=1;m<=12;m++)
+  h+=`<span data-m="${m}" class="${arr.includes(m)?(id==="edBe"?"b":"s"):""}" onclick="tog('${id}',${m})">${MON[m-1].slice(0,3)}</span>`;
+ return `<div class="mrow" id="${id}" style="cursor:pointer">${h}</div>`}
+function tog(id,m){const el=document.querySelector(`#${id} [data-m="${m}"]`);
+ el.classList.toggle(id==="edBe"?"b":"s");click();}
+
+function openEdit(i){
+ const f=F[i];
+ $("#sheet").innerHTML=`<h2 style="color:#222;margin-top:0">Поправить: ${f.n}</h2>
+ <p style="font-size:13px">Коснитесь месяца в нужной строке, чтобы включить или выключить его. Правки сохраняются в вашем браузере и применяются поверх сроков региона.</p>
+ <p style="font-size:12px;margin:0"><b>Месяцы лучшего клёва</b></p>${edRow("edBe",f.be)}
+ <p style="font-size:12px;margin:8px 0 0"><b>Время нереста</b></p>${edRow("edSp",f.sp)}
+ <div class="row"><button class="btn" onclick="saveEdit(${i})">Сохранить</button>
+ <button class="btn" onclick="openFish(${i})">Отмена</button>
+ <button class="btn" onclick="delEdit(${i})">Сбросить</button></div>`;
+ $("#modal").classList.add("on");
+}
+function saveEdit(i){
+ const f=F[i];
+ const be=monthsSorted([...document.querySelectorAll("#edBe .b")].map(s=>+s.dataset.m));
+ const sp=monthsSorted([...document.querySelectorAll("#edSp .s")].map(s=>+s.dataset.m));
+ ED[f.n]={be,sp};localStorage.setItem("fs_edit",JSON.stringify(ED));
+ f.be=be;f.sp=sp;
+ renderToday();renderList();render(true);openFish(i);click();
+}
+function delEdit(i){
+ const f=F[i];delete ED[f.n];localStorage.setItem("fs_edit",JSON.stringify(ED));
+ applyRegionToFish();
+ renderToday();renderList();render(true);openFish(i);click();
+}
+
+function applyRegion(hit){
+ REG=hit;
+ localStorage.setItem("fs_regdata",JSON.stringify(hit));
+ applyRegionToFish();
+ renderToday();renderList();render(true);
+}
+function setPosMsg(t){const b=$("#geoBtn");if(b)b.textContent=t}
+
+function getRegion(lat,lon){
+ fetch("regions.json").then(r=>r.json()).then(data=>{
+  let hit=null;
+  for(const k in data.sr){
+   const[b0,b1,c0,c1]=data.sr[k].bbox;
+   if(lat>=b0&&lat<=b1&&lon>=c0&&lon<=c1){hit=data.sr[k];break}
+  }
+  if(!hit){setPosMsg("📍 Регион не распознан");return}
+  localStorage.setItem("fs_region",hit.name);
+  applyRegion(hit);
+  setPosMsg("📍 "+hit.name);
+ }).catch(()=>setPosMsg("📍 Нет сети для загрузки региона"));
+}
+
+function locate(){
+ if(!navigator.geolocation){setPosMsg("📍 Геолокация недоступна");return}
+ setPosMsg("📍 Определяю место…");
+ navigator.geolocation.getCurrentPosition(
+  p=>{const lat=p.coords.latitude,lon=p.coords.longitude;
+   localStorage.setItem("fs_coords",JSON.stringify({lat,lon}));
+   getPressure();getRegion(lat,lon)},
+  err=>{const saved=localStorage.getItem("fs_region");
+   setPosMsg(REG&&saved?"📍 "+saved:(err.code===1?"📍 Доступ к месту запрещён":"📍 Место не получено"))},
+  {timeout:10000,maximumAge:3600000});
+}
+
+function tryAuto(){
+ if(localStorage.getItem("fs_geoconsent")!=="1")return;
+ if(navigator.onLine)locate();
+}
+window.addEventListener("online",tryAuto);
+
+const geoBtn=document.createElement("button");
+geoBtn.className="btn";geoBtn.id="geoBtn";
+geoBtn.textContent=REG?"📍 "+(localStorage.getItem("fs_region")||"Мой регион"):"📍 Регион";
+document.getElementById("setRow").appendChild(geoBtn);
+geoBtn.onclick=()=>{
+ if(localStorage.getItem("fs_geoconsent")!=="1"){
+  if(confirm("Разрешить приложению определять ваше местоположение, чтобы подставить сроки клёва и нереста вашего региона? Координаты никуда не передаются и остаются на устройстве.")){
+   localStorage.setItem("fs_geoconsent","1");locate();
+  }
+ }else locate();
+};
+tryAuto();
+
+let S=Object.assign({brass:false,snd:true},safeJSON(localStorage.getItem("fs_set"),{})||{});
+const saveS=()=>localStorage.setItem("fs_set",JSON.stringify(S));
+function applyS(){document.body.classList.toggle("brass",S.brass);$("#theme").textContent=S.brass?"Алюминий":"Латунь";$("#snd").textContent=S.snd?"🔊 Звук":"🔇 Звук";}
+$("#theme").onclick=()=>{S.brass=!S.brass;saveS();applyS()};
+$("#snd").onclick=()=>{S.snd=!S.snd;saveS();applyS()};
+applyS();
+
+let AC;
+function click(){
+ if(navigator.vibrate)navigator.vibrate(8);
+ if(!S.snd)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=1800;
+  g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.035);
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.04);}catch(e){}
+}
+
+$$(".wheel").forEach(w=>{for(let i=0;i<16;i++){const t=document.createElement("div");t.className="tooth";t.style.transform=`rotate(${i*22.5}deg)`;w.appendChild(t)}});
+
+const N=F.length,STEP=360/N;
+let idx=mod(+localStorage.getItem("fs_idx")||0,N),rot=-idx*STEP;
+function setRot(anim){$$(".wheel").forEach(w=>{w.style.transition=anim?"transform .3s cubic-bezier(.3,1.4,.5,1)":"none";w.style.transform=`rotate(${rot}deg)`})}
+function months(a){return a.map(m=>m===CM?`<em>${m}</em>`:m).join(" ")}
+
+function fitWin(w){
+ const s=w.querySelector("span");
+ s.style.fontSize="";
+ let fs=parseFloat(getComputedStyle(s).fontSize),guard=10;
+ while(s.scrollHeight>s.clientHeight+1&&fs>6.5&&guard--){fs-=0.5;s.style.fontSize=fs+"px"}
+}
+
+function render(roll){
+ const f=F[idx];
+ const v={name:f.n,where:f.w,gear:f.g,hooks:f.h,line:f.l,sp:f.b[0],su:f.b[1],au:f.b[2],wi:f.b[3],spawn:months(f.sp),best:months(f.be),signal:f.si,gb:f.gb,time:f.tm};
+ $$(".win").forEach(w=>{const s=w.querySelector("span");const k=w.dataset.f;
+  if(k==="spawn"||k==="best")s.innerHTML=v[k];else s.textContent=v[k];
+  fitWin(w);
+  if(roll){w.classList.remove("roll");void w.offsetWidth;w.classList.add("roll")}});
+ localStorage.setItem("fs_idx",idx);
+}
+function go(d){idx=mod(idx+d,N);rot-=d*STEP;setRot(true);render(true);click()}
+$("#prev").onclick=()=>go(-1);$("#next").onclick=()=>go(1);
+$("#flip").onclick=()=>{$("#card").classList.toggle("flip");click()};
+
+const stage=$("#stage");
+let drag=false,moved=false,lastA=0,acc=0,vel=0,lastMs=0,sx=0,sy=0,animT=null;
+function ang(e){const r=stage.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height*.074+r.width/2;return Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI}
+function snapTo(t){animT=t;requestAnimationFrame(animTick)}
+function animTick(){
+ if(animT===null)return;
+ rot+=(animT-rot)*0.2;setRot(false);
+ if(Math.abs(animT-rot)<0.4){
+  rot=animT;animT=null;setRot(true);
+  const ni=mod(Math.round(-rot/STEP),N);
+  if(ni!==idx){idx=ni;render(true);click()}
+ }
+ else requestAnimationFrame(animTick);
+}
+stage.addEventListener("pointerdown",e=>{drag=true;moved=false;acc=0;vel=0;animT=null;lastA=ang(e);lastMs=performance.now();sx=e.clientX;sy=e.clientY});
+window.addEventListener("pointermove",e=>{
+ if(!drag)return;
+ const now=performance.now();
+ let a=ang(e),d=a-lastA;if(d>180)d-=360;if(d<-180)d+=360;lastA=a;acc+=Math.abs(d);
+ if(acc>4)moved=true;
+ const dt=Math.max(1,now-lastMs);lastMs=now;
+ if($("#card").classList.contains("flip"))d=-d;
+ vel=0.7*vel+0.3*(d/dt);
+ rot+=d;setRot(false);
+ const ni=mod(Math.round(-rot/STEP),N);if(ni!==idx){idx=ni;render(true);click()}
+});
+window.addEventListener("pointerup",e=>{
+ if(!drag)return;drag=false;
+ if(e.clientY-sy<-60&&Math.abs(e.clientX-sx)<50){
+  rot=Math.round(rot/STEP)*STEP;setRot(true);
+  idx=mod(Math.round(-rot/STEP),N);render(true);
+  $("#card").classList.toggle("flip");click();return;
+ }
+ snapTo(Math.round((rot+vel*140)/STEP)*STEP);
+});
+window.addEventListener("pointercancel",()=>{if(drag){drag=false;snapTo(Math.round(rot/STEP)*STEP)}});
+$$(".win").forEach(w=>w.addEventListener("click",()=>{if(moved||drag)return;openFish(idx)}));
+setRot(false);render(false);
+
+function mRow(f){let h="";for(let m=1;m<=12;m++){const c=(f.be.includes(m)?"b":"")+(f.sp.includes(m)?" s":"")+(m===CM?" c":"");h+=`<span class="${c}">${MON[m-1].slice(0,3)}</span>`}return `<div class="mrow">${h}</div>`}
+function openFish(i){
+ const f=F[i];
+ $("#sheet").innerHTML=`<h2 style="color:#222;margin-top:0">${f.n} <span class="tag ${f.t==="хищная"?"h":""}">${f.t}</span></h2>
+ <p><b>Где ловить:</b> ${f.w}</p><p><b>Орудие лова:</b> ${f.g}</p><p><b>№ крючков:</b> ${f.h} &nbsp; <b>Леска:</b> ${f.l} мм</p>
+ <p><b>Насадки:</b><br>${SEAS.map((s,k)=>`${k===seasonIdx(CM)?"▶ ":""}${s}: ${f.b[k]}`).join("<br>")}</p>
+ <p><b>Нерест:</b> ${f.sp.map(m=>MON[m-1]).join(", ")}</p>
+ <p><b>Месяцы лучшего клёва:</b> ${f.be.map(m=>MON[m-1]).join(", ")}</p>
+ ${mRow(f)}<p style="font-size:12px">🟩 клёв · 🟥 нерест · рамка — текущий месяц</p>
+ <p><b>Начало интенсивного клёва:</b> ${f.si}</p><p><b>Приманки и прикормки:</b> ${f.gb}</p><p><b>Лучшее время:</b> ${f.tm}</p>
+ ${f.sp.includes(CM)?'<div class="warn">Сейчас у этой рыбы нерест. Уточните местные правила рыболовства (запретные сроки).</div>':""}
+ <p style="font-size:12px;opacity:.7">Сроки усреднённые. Правила рыболовства зависят от региона — уточняйте запретные сроки.</p>
+ <div class="row"><button class="btn" onclick="openEdit(${i})">Поправить под регион</button>
+ <button class="btn" onclick="toDisk(${i})">На диск</button>
+ <button class="btn" onclick="closeM()">Закрыть</button></div>`;
+ $("#modal").classList.add("on");
+}
+function closeM(){$("#modal").classList.remove("on")}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeM()};
+function toDisk(i){closeM();show("disk");const d=i-idx;if(d){idx=i;rot-=d*STEP;setRot(true);render(true);click()}}
+
+function show(v){$$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);
+ if(v==="today")renderToday();if(v==="list")renderList();if(v==="diary")renderDiary();}
+$$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+function card(f,i,extra=""){return `<div class="item" onclick="openFish(${i})"><h3>${f.n}<span class="tag ${f.t==="хищная"?"h":""}">${f.t}</span></h3>${extra}</div>`}
+function renderToday(){
+ const si=seasonIdx(CM);$("#todayH").textContent=`${MON[CM-1][0].toUpperCase()+MON[CM-1].slice(1)}: кто клюёт`;
+ let h="";F.forEach((f,i)=>{if(f.be.includes(CM))h+=card(f,i,`<p><b>Насадка (${SEAS[si].toLowerCase()}):</b> ${f.b[si]}</p><p><b>Время:</b> ${f.tm}</p>${f.sp.includes(CM)?'<div class="warn">Нерест — проверьте запреты</div>':""}`)});
+ const sp=F.map((f,i)=>f.sp.includes(CM)&&!f.be.includes(CM)?card(f,i,'<div class="warn">Сейчас нерест: клёв слабый, возможен запрет</div>'):"").join("");
+ $("#todayL").innerHTML=(h||'<p>В этом месяце активного клёва по справочнику нет.</p>')+(sp?`<h2>Нерестятся</h2>${sp}`:"");
+}
+
+function getPressure(){
+ const pEl=$("#pressure");
+ const coords=safeJSON(localStorage.getItem("fs_coords"),null);
+ if(!coords||typeof coords.lat!=="number"||typeof coords.lon!=="number"){
+  pEl.textContent=localStorage.getItem("fs_geoconsent")==="1"?"—":"Н/Д";
+  return;
+ }
+ if(!navigator.onLine){pEl.textContent="—";return}
+ pEl.textContent="…";
+ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=surface_pressure`)
+  .then(r=>r.json())
+  .then(d=>{if(d.current&&d.current.surface_pressure)pEl.textContent=Math.round(d.current.surface_pressure*0.750062);else pEl.textContent="—"})
+  .catch(()=>pEl.textContent="—");
+}
+$("#refresh-pressure").onclick=()=>{
+ if(!localStorage.getItem("fs_coords")&&localStorage.getItem("fs_geoconsent")!=="1"){
+  if(confirm("Чтобы показать давление, нужно определить местоположение. Координаты остаются на устройстве. Разрешить?")){
+   localStorage.setItem("fs_geoconsent","1");locate();
+  }
+  return;
+ }
+ if(localStorage.getItem("fs_coords"))getPressure();
+ else if(navigator.onLine)locate();
+};
+if(navigator.onLine)getPressure();
+
+function renderList(){
+ const q=$("#q").value.toLowerCase().trim(),t=$("#ft").value;
+ $("#listL").innerHTML=F.map((f,i)=>{const txt=[f.n,f.w,f.g,...f.b,f.gb].join(" ").toLowerCase();
+  if((t&&f.t!==t)||(q&&!txt.includes(q)))return"";
+  return card(f,i,`<p>${f.g} · крючок №${f.h} · леска ${f.l}</p>`)}).join("")||"<p>Ничего не найдено</p>";
+}
+$("#q").oninput=renderList;$("#ft").onchange=renderList;
+
+const HK=[[3,"18","Уклейка, ёрш"],[4,"16","Плотва, краснопёрка"],[5,"14","Карась, окунь"],[6,"12","Лещ, линь, язь"],[7,"10","Карп, голавль"],[8,"8","Судак, крупный лещ"],[9,"6","Карп, живец на окуня"],[10,"4","Щука, судак (живец)"],[12,"2","Крупная щука"],[14,"1/0","Сом, налим"],[16,"2/0–3/0","Сом"]];
+$("#hookT").innerHTML=HK.map(r=>`<tr><td><b>№ ${r[0]}</b></td><td>${r[1]}</td><td style="text-align:left">${r[2]}</td></tr>`).join("");
+
+let D=safeJSON(localStorage.getItem("fs_diary"),[]);if(!Array.isArray(D))D=[];
+const saveD=()=>{try{localStorage.setItem("fs_diary",JSON.stringify(D));return true}catch(e){return false}};
+$("#dFish").innerHTML=F.map(f=>`<option>${f.n}</option>`).join("")+"<option>Другая</option>";
+$("#dDate").valueAsDate=new Date();
+function renderDiary(){
+ $("#diaryL").innerHTML=D.length?D.map((r,i)=>`<div class="item"><h3>${esc(r.fish)} ${r.w?`— ${esc(r.w)} кг`:""}</h3>
+ ${r.photo?`<img src="${r.photo}" alt="Фото улова">`:""}
+ <p>📅 ${esc(r.date)} ${r.place?"· 📍 "+esc(r.place):""}</p>${r.bait?`<p>🪱 ${esc(r.bait)}</p>`:""}${r.note?`<p>${esc(r.note)}</p>`:""}
+ <button class="btn" style="padding:4px 10px;font-size:13px" onclick="delD(${i})">Удалить</button></div>`).join(""):"<p>Записей пока нет.</p>";
+}
+$("#dAdd").onclick=()=>{
+ const rec={date:$("#dDate").value,fish:$("#dFish").value,place:$("#dPlace").value,bait:$("#dBait").value,w:$("#dW").value,note:$("#dNote").value,photo:null};
+ const file=$("#dPhoto").files[0];
+ const store=()=>{D.unshift(rec);
+  if(!saveD()){D.shift();alert("Не удалось сохранить запись: хранилище браузера переполнено. Попробуйте фото меньшего размера.");return}
+  ["#dPlace","#dBait","#dW","#dNote","#dPhoto"].forEach(s=>$(s).value="");renderDiary();click()};
+ if(file&&file.size<=2*1024*1024){const r=new FileReader();r.onload=()=>{rec.photo=r.result;store()};r.readAsDataURL(file)}
+ else{if(file&&file.size>2*1024*1024)alert("Фото больше 2 МБ — уменьшите или сохраните без фото.");else store()}
+};
+function delD(i){if(confirm("Удалить запись?")){D.splice(i,1);saveD();renderDiary()}}
+$("#dExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="dnevnik_ulova.json";a.click()};
+
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
