@@ -1,5 +1,5 @@
 /* Офлайн-кэш справочника. При обновлении файлов увеличьте номер версии. */
-const CACHE = "rybolov-v2";
+const CACHE = "rybolov-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,14 @@ const ASSETS = [
   "./favicon.ico",
   "./apple-touch-icon.png",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  // картинки (в корне проекта)
+  "./angle-left.png",
+  "./angle-right.png",
+  "./pike.png",
+  "./zander.png",
+  "./perch.png",
+  "./bream.png"
 ];
 
 self.addEventListener("install", event => {
