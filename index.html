@@ -18,12 +18,12 @@
 :root{--m1:#eef0f2;--m2:#bfc5cc;--m3:#8a929b;--ink:#161616;--red:#b3261e;--gold:#ffd27a}
 body.brass{--m1:#f1e4bb;--m2:#cdb57c;--m3:#97804c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow-x:hidden}
 body{font-family:"PT Sans Narrow","Arial Narrow","Roboto Condensed",sans-serif;color:#f3efe6;
  background:repeating-linear-gradient(90deg,#4a3424 0 7px,#3f2c1f 7px 12px,#553c29 12px 21px,#45301f 21px 26px);}
-main{padding:10px 12px 110px;max-width:520px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1e1a17;border-top:1px solid #000;padding-bottom:env(safe-area-inset-bottom);z-index:20}
-nav button{flex:1;background:none;border:0;color:#9a948c;padding:9px 2px 11px;font:inherit;font-size:13px}
+main{padding:10px 12px 120px;max-width:520px;margin:0 auto;box-sizing:border-box;overflow-x:hidden}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1e1a17;border-top:1px solid #000;padding-bottom:env(safe-area-inset-bottom);z-index:100;min-height:56px;box-sizing:border-box;overflow:hidden;width:100%}
+nav button{flex:1 1 0;background:none;border:0;color:#9a948c;padding:9px 2px 11px;font:inherit;font-size:13px;min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav button b{display:block;font-size:20px}
 nav button.on{color:var(--gold)}
 .view{display:none}.view.on{display:block}
