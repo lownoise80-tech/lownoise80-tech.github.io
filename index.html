@@ -475,12 +475,23 @@ function show(v){
  $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
  $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
  window.scrollTo(0,0);
- if(v==="today")renderToday();
- if(v==="list")renderList();
+ 
+ if(v==="today") renderToday();
+ if(v==="list") renderList();
+ 
  if(v==="diary"){
-  $("#dDate").valueAsDate = new Date();
+  // 1. Получаем текущую дату в формате YYYY-MM-DD
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  // Корректируем дату с учетом часового пояса, чтобы не "прыгала" на вчера/завтра
+  const localDate = new Date(now.getTime() - (offset * 60 * 1000));
+  const dateString = localDate.toISOString().split('T')[0];
+  
+  // 2. Устанавливаем значение в input
+  $("#dDate").value = dateString;
+  
   renderDiary();
-}
+ }
 }
 $$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 
