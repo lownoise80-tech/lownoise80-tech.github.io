@@ -478,20 +478,16 @@ function show(v){
  if(v==="today")renderToday();
  if(v==="list")renderList();
  if(v==="diary"){
-  const d=$("#dDate");
-  const today=new Date().toISOString().slice(0,10);
-  if(!d.value || d.value<today) d.valueAsDate=new Date();
+  $("#dDate").valueAsDate = new Date();
   renderDiary();
- }
+}
 }
 $$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 document.addEventListener("visibilitychange",()=>{
- if(!document.hidden && $("#v-diary").classList.contains("on")){
-  const d=$("#dDate");
-  const today=new Date().toISOString().slice(0,10);
-  if(!d.value || d.value<today) d.valueAsDate=new Date();
- }
+  if(!document.hidden && $("#v-diary").classList.contains("on")){
+    $("#dDate").valueAsDate = new Date();
+  }
 });
 
 function card(f,i,extra=""){return `<div class="item" onclick="openFish(${i})"><h3>${f.n}<span class="tag ${f.t==="хищная"?"h":""}">${f.t}</span></h3>${extra}</div>`}
