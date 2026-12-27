@@ -1,14 +1,8 @@
-[
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android",
-      "package_name": "io.github.lownoise80_tech.twa",
-      "sha256_cert_fingerprints": [
-        "1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53"
-      ]
-    }
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.lownoise80_tech.twa",
+    "sha256_cert_fingerprints": ["54:E3:6E:86:AF:D2:DD:C6:FE:34:97:FD:A4:70:81:5B:59:B8:92:39:92:B0:5C:DB:2F:DE:E4:50:B9:B1:21:6D"]
   }
-]
+}]
