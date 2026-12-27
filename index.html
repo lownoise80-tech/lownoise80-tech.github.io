@@ -480,16 +480,11 @@ function show(v){
  if(v==="list") renderList();
  
  if(v==="diary"){
-  // 1. Получаем текущую дату в формате YYYY-MM-DD
   const now = new Date();
   const offset = now.getTimezoneOffset();
-  // Корректируем дату с учетом часового пояса, чтобы не "прыгала" на вчера/завтра
   const localDate = new Date(now.getTime() - (offset * 60 * 1000));
   const dateString = localDate.toISOString().split('T')[0];
-  
-  // 2. Устанавливаем значение в input
   $("#dDate").value = dateString;
-  
   renderDiary();
  }
 }
@@ -568,15 +563,44 @@ function renderDiary(){
  <p>📅 ${esc(r.date)} ${r.place?"· 📍 "+esc(r.place):""}</p>${r.bait?`<p>🪱 ${esc(r.bait)}</p>`:""}${r.note?`<p>${esc(r.note)}</p>`:""}
  <button class="btn" style="padding:4px 10px;font-size:13px" onclick="delD(${i})">Удалить</button></div>`).join(""):"<p>Записей пока нет.</p>";
 }
+
+/* ОБНОВЛЁННЫЙ ОБРАБОТЧИК С СЖАТИЕМ ФОТО */
 $("#dAdd").onclick=()=>{
  const rec={date:$("#dDate").value,fish:$("#dFish").value,place:$("#dPlace").value,bait:$("#dBait").value,w:$("#dW").value,note:$("#dNote").value,photo:null};
  const file=$("#dPhoto").files[0];
- const store=()=>{D.unshift(rec);
-  if(!saveD()){D.shift();alert("Не удалось сохранить запись: хранилище браузера переполнено. Попробуйте фото меньшего размера.");return}
-  ["#dPlace","#dBait","#dW","#dNote","#dPhoto"].forEach(s=>$(s).value="");renderDiary();click()};
- if(file&&file.size<=2*1024*1024){const r=new FileReader();r.onload=()=>{rec.photo=r.result;store()};r.readAsDataURL(file)}
- else{if(file&&file.size>2*1024*1024)alert("Фото больше 2 МБ — уменьшите или сохраните без фото.");else store()}
+
+ const store=()=>{
+  D.unshift(rec);
+  if(!saveD()){
+   D.shift();
+   alert("Не удалось сохранить запись: хранилище браузера переполнено. Попробуйте фото меньшего размера.");
+   return;
+  }
+  ["#dPlace","#dBait","#dW","#dNote","#dPhoto"].forEach(s=>$(s).value="");
+  renderDiary();
+  click();
+ };
+
+ if(file){
+  const img=new Image();
+  const reader=new FileReader();
+  reader.onload=e=>{img.src=e.target.result};
+  img.onload=()=>{
+   const maxW=800;
+   const scale=Math.min(1,maxW/img.width);
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   const ctx=canvas.getContext("2d");
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   rec.photo=canvas.toDataURL("image/jpeg",0.7);
+   store();
+  };
+  reader.onerror=()=>{alert("Не удалось прочитать фото.");};
+  reader.readAsDataURL(file);
+ }else store();
 };
+
 function delD(i){if(confirm("Удалить запись?")){D.splice(i,1);saveD();renderDiary()}}
 $("#dExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="dnevnik_ulova.json";a.click()};
 
